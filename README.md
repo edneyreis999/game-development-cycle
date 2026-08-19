@@ -1,6 +1,6 @@
 # Game Development Cycle
 
-A resource-only CompozyOS extension that packages a portable team of specialist agents for game development. The agents intentionally omit `provider` and `model`, so each installation inherits the operator's configured defaults.
+A resource-only CompozyOS extension that packages a portable team of specialist agents and a task orchestration Loop for game development. The resources intentionally omit fixed runtime providers and models, so each installation inherits the operator's configured defaults.
 
 Requires CompozyOS `0.3.0-beta.17` or newer.
 
@@ -16,6 +16,14 @@ Requires CompozyOS `0.3.0-beta.17` or newer.
 | `audio_designer` | Music, ambience, sound effects, cues, mix, and audio integration contracts. |
 | `game-qa-engineer` | Functional and technical test coverage, findings, and evidence-backed verdicts. |
 | `playtest-designer` | Human playtest hypotheses, scenarios, observations, and retest scope. |
+
+## Included Loops
+
+| Loop | Responsibility |
+| --- | --- |
+| `orchestrate-game-dev-tasks` | Conducts authored `.compozy/tasks/<slug>` task files in dependency order with one bounded worker session per task and completion proven from task frontmatter. |
+
+The Loop uses `general` as its default conductor. It creates one bounded worker session per pending or in-progress task, waits for each worker in dependency order, and accepts `status: completed` in task frontmatter as the completion proof.
 
 ## Install
 
@@ -34,7 +42,7 @@ compozy extension preview game-development-cycle -o json
 compozy extension enable game-development-cycle
 ```
 
-The extension publishes its agents to the global catalog while enabled. Preview before enabling to detect an existing agent with the same name.
+The extension publishes its agents and Loops to the global catalog while enabled. Preview before enabling to detect an existing resource with the same name.
 
 ## Use an agent
 
@@ -55,6 +63,19 @@ compozy session new \
 ```
 
 Network availability and operator policy still apply. Enabling this extension by itself never enrolls a session into Live participation.
+
+## Run the task orchestration Loop
+
+Pass the directory name under `.compozy/tasks/<slug>`:
+
+```bash
+compozy loop run \
+  --workspace /path/to/game-project \
+  --name orchestrate-game-dev-tasks \
+  --input 'slug=my-game-feature'
+```
+
+Use `--dry-run` first to inspect the resolved agent, input, graph, and runtime without creating a run.
 
 ## Develop
 
